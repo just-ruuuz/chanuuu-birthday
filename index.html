@@ -731,11 +731,39 @@
         }
 
         /* =========================================
-           7. FEATURED PHOTO PORTRAIT CARD
+           7. FEATURED PHOTO & MEMORY GALLERY
         ========================================= */
+        .photo-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .photo-tab-btn {
+            flex: 1 1 30%;
+            min-width: 92px;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(96, 165, 250, 0.32);
+            background: rgba(11, 28, 66, 0.65);
+            color: #bfdbfe;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .photo-tab-btn.active {
+            background: linear-gradient(90deg, rgba(225, 29, 72, 0.7), rgba(37, 99, 235, 0.75));
+            border-color: rgba(255, 117, 143, 0.65);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(255, 42, 85, 0.25);
+        }
+
         .portrait-frame {
             position: relative;
-            margin-top: 14px;
+            margin-top: 12px;
             padding: 10px 10px 16px;
             border-radius: 22px;
             background: linear-gradient(155deg, rgba(19, 53, 122, 0.75), rgba(68, 16, 46, 0.55));
@@ -750,6 +778,13 @@
             border-radius: 16px;
             overflow: hidden;
             background: #0a1e47;
+            cursor: pointer;
+            transition: aspect-ratio 0.25s ease;
+        }
+
+        .portrait-img-wrap.chat-mode {
+            aspect-ratio: 16 / 10;
+            background: #171e26;
         }
 
         .portrait-img-wrap img {
@@ -758,11 +793,20 @@
             object-fit: cover;
             object-position: center 20%;
             display: block;
-            transition: transform 0.6s ease;
+            transition: transform 0.6s ease, opacity 0.25s ease;
+        }
+
+        .portrait-img-wrap.chat-mode img {
+            object-fit: contain;
+            object-position: center;
         }
 
         .portrait-frame:hover .portrait-img-wrap img {
             transform: scale(1.03);
+        }
+
+        .portrait-frame:hover .portrait-img-wrap.chat-mode img {
+            transform: none;
         }
 
         .portrait-glow-tag {
@@ -1216,23 +1260,51 @@
                         Four years together is right around the corner, and I can’t wait for all the milestones, smiles, and birthdays still ahead of us.
                     </div>
                 </div>
+
+                <div class="reveal-card" data-card>
+                    <div class="reveal-card-header">
+                        <div class="reveal-card-left">
+                            <div class="card-icon">🥹</div>
+                            <div>
+                                <div class="card-title">What You Said to Me</div>
+                                <div class="card-tap-hint">Tap to read</div>
+                            </div>
+                        </div>
+                        <span class="card-badge-icon">🫂</span>
+                    </div>
+                    <div class="reveal-card-body">
+                        “Ruu.... oya dnnwd.... Mona mgulak unath mn oyta marama adarei... 🥹🫂♥️ Ummmmmmmhh 😚” — I kept that feeling right here because it still makes my heart race.
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- 7. FEATURED PHOTO CARD -->
+        <!-- 7. FEATURED PHOTO & MEMORY GALLERY -->
         <section class="glass-card-crimson">
-            <span class="section-eyebrow">My Favorite View</span>
+            <span class="section-eyebrow">My Favorite Views</span>
             <h2 class="section-heading serif-title">The Girl Who Holds My Heart ❤️</h2>
 
+            <div class="photo-tabs" role="tablist" aria-label="Choose photo or memory">
+                <button type="button" class="photo-tab-btn active" id="tabSolo" role="tab" aria-selected="true">
+                    Chanuuu 💙
+                </button>
+                <button type="button" class="photo-tab-btn" id="tabTogether" role="tab" aria-selected="false">
+                    Us Together 🫂
+                </button>
+                <button type="button" class="photo-tab-btn" id="tabChat" role="tab" aria-selected="false">
+                    27.03.23 Chat 💬
+                </button>
+            </div>
+
             <div class="portrait-frame">
-                <div class="portrait-img-wrap">
-                    <!-- Keep photo_6113836468292753037_y.jpg in the same folder as this HTML file -->
-                    <img src="photo_6113836468292753037_y.jpg" alt="Chanuuu smiling softly on a sunny green path">
-                    <span class="portrait-glow-tag">My Chanuuu 💙</span>
+                <div class="portrait-img-wrap" id="photoSwitchArea" title="Tap to switch memory">
+                    <!-- Keep all three image files in the same folder as index.html -->
+                    <img id="galleryImg" src="photo_6113836468292753037_y.jpg" alt="Chanuuu smiling softly on a sunny green path">
+                    <span class="portrait-glow-tag" id="galleryTag">My Chanuuu 💙</span>
                 </div>
                 <div class="portrait-caption">
-                    <div class="portrait-caption-title script-accent">Forever my favorite person</div>
-                    <div class="portrait-caption-sub">Soft sunlight, quiet grace, and the warmest heart I know.</div>
+                    <div class="portrait-caption-title script-accent" id="galleryTitle">Forever my favorite person</div>
+                    <div class="portrait-caption-sub" id="gallerySub">Soft sunlight, quiet grace, and the warmest heart I know.</div>
                 </div>
             </div>
         </section>
@@ -1463,7 +1535,73 @@
                 });
             });
 
-            // 5. Virtual Hug Modal
+            // 5. Gallery Switcher (Solo Photo, Couple Illustration, March 27, 2023 Chat)
+            const photos = [
+                {
+                    src: "photo_6113836468292753037_y.jpg",
+                    alt: "Chanuuu smiling softly on a sunny green path",
+                    tag: "My Chanuuu 💙",
+                    title: "Forever my favorite person",
+                    sub: "Soft sunlight, quiet grace, and the warmest heart I know.",
+                    isChat: false
+                },
+                {
+                    src: "photo_6113836468292753043_y.jpg",
+                    alt: "Illustrated portrait of Chanuuu and Ruuu together under green leaves",
+                    tag: "Us Together 🫂",
+                    title: "Side by side in every season",
+                    sub: "Mona mgulak unath mn oyta marama adarei... ❤️",
+                    isChat: false
+                },
+                {
+                    src: "photo_6113836468292753045_x.jpg",
+                    alt: "Chat message from March 27, 2023 about listening to songs by Nuwara Lake",
+                    tag: "27.03.23 • 19:58 💬",
+                    title: "Nuwara Lake & songs together",
+                    sub: "Four days into our story and already dreaming up quiet moments.",
+                    isChat: true
+                }
+            ];
+
+            let activePhotoIndex = 0;
+            const tabs = [
+                document.getElementById("tabSolo"),
+                document.getElementById("tabTogether"),
+                document.getElementById("tabChat")
+            ];
+            const photoSwitchArea = document.getElementById("photoSwitchArea");
+            const galleryImg = document.getElementById("galleryImg");
+            const galleryTag = document.getElementById("galleryTag");
+            const galleryTitle = document.getElementById("galleryTitle");
+            const gallerySub = document.getElementById("gallerySub");
+
+            function setPhoto(index) {
+                activePhotoIndex = (index + photos.length) % photos.length;
+                const item = photos[activePhotoIndex];
+                galleryImg.style.opacity = "0.35";
+                setTimeout(() => {
+                    photoSwitchArea.classList.toggle("chat-mode", item.isChat);
+                    galleryImg.src = item.src;
+                    galleryImg.alt = item.alt;
+                    galleryTag.textContent = item.tag;
+                    galleryTitle.textContent = item.title;
+                    gallerySub.textContent = item.sub;
+                    galleryImg.style.opacity = "1";
+                }, 120);
+
+                tabs.forEach((tab, idx) => {
+                    const selected = idx === activePhotoIndex;
+                    tab.classList.toggle("active", selected);
+                    tab.setAttribute("aria-selected", String(selected));
+                });
+            }
+
+            tabs[0].addEventListener("click", () => setPhoto(0));
+            tabs[1].addEventListener("click", () => setPhoto(1));
+            tabs[2].addEventListener("click", () => setPhoto(2));
+            photoSwitchArea.addEventListener("click", () => setPhoto(activePhotoIndex + 1));
+
+            // 6. Virtual Hug Modal
             const hugModal = document.getElementById("hugModal");
             document.getElementById("hugBtn").addEventListener("click", () => {
                 hugModal.classList.add("active");
@@ -1478,7 +1616,7 @@
                 }
             });
 
-            // 6. Ambient Stars & Floating Hearts Canvas
+            // 7. Ambient Stars & Floating Hearts Canvas
             const canvas = document.getElementById("bgCanvas");
             const ctx = canvas.getContext("2d");
             let width = (canvas.width = window.innerWidth);
